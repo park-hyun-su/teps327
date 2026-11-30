@@ -521,6 +521,7 @@ input.spin.ok{box-shadow:inset 0 0 0 2px var(--ok);background:var(--ok-soft)}inp
 .mt.sel{background:var(--primary-soft);color:var(--primary)}
 .mt.bad{background:var(--bad-soft);color:var(--bad)}
 .mt.gone{opacity:0;pointer-events:none}
+.wcard .w,.qprompt[lang=en],.mt.en{white-space:nowrap;overflow-wrap:normal;word-break:keep-all;overflow:hidden}
 /* ===== 개선안 v1 (11-30, Figma 73Kaz1Dq… 11:2·12:2): 지금 할 것 + 오늘 어디쯤인지 ===== */
 .today-date{font-size:var(--f-s);font-weight:600;color:var(--sub);margin:-2px 4px 16px}
 .now3{padding:20px;border-radius:28px}
@@ -925,6 +926,8 @@ const PARENT={method:"today",list:"words",ocr:"words",quiz:"words",learn:"words"
 const ICON_BACK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',ICON_X='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 function leaveSub(){const back=PARENT[view]||"today";if(history.state&&history.length>1&&history.state.v===view)history.back();else go(back)}
 function nextExamLine(){const td=todayStr();const e=EXAMS.find(e=>examOn(e)&&e.date>=td);return e?e.no+"회 시험 D-"+(diff(td,e.date)||"DAY"):""}
+/* 11-30 사용자: 영어 단어 하나는 줄바꿈 없이, 길면 글자를 조금씩 줄임 */
+function fitWords(){M.querySelectorAll(".wcard .w,.qprompt[lang=en],.mt.en").forEach(el=>{el.style.fontSize="";let fs=parseFloat(getComputedStyle(el).fontSize),min=el.classList.contains("mt")?12:18,g=0;while(el.scrollWidth>el.clientWidth+1&&fs>min&&g++<60){fs-=1;el.style.fontSize=fs+"px"}})}
 function render(){
   const focus=view==="quiz"||view==="learn"||view==="match";document.body.classList.toggle("focus",focus);
   const hb=document.getElementById("hbx");hb.innerHTML=PARENT[view]?`<button class="hb" id="hback" aria-label="${focus?"닫기 (진행은 남아요)":"뒤로"}">${focus?ICON_X:ICON_BACK}</button>`:"";
@@ -932,7 +935,7 @@ function render(){
   document.getElementById("title").innerHTML=esc(view==="learn"&&learn&&learn.practice?"카드 넘기기":TITLES[view]||"")+(["today","words","cal","score","set"].includes(view)?'<span class="dotp" aria-hidden="true">.</span>':"");
   document.getElementById("meta").innerHTML="<span id='syncLine' class='"+(/실패/.test(syncText)?"":"sr")+"'>"+esc(syncText)+"</span>";
   document.querySelectorAll("nav.tabs button").forEach((b,bi)=>{const on=b.dataset.v===view||(view==="method"&&b.dataset.v==="today")||(["quiz","learn","ocr","list","match"].includes(view)&&b.dataset.v==="words");b.toggleAttribute("aria-current",false);if(on){b.setAttribute("aria-current","page");document.querySelector("nav.tabs .in").style.setProperty("--i",bi)}});
-  ({today:vToday,words:vWords,cal:vCal,score:vScore,set:vSet,method:vMethod,quiz:vQuiz,learn:vLearn,ocr:vOcr,list:vList,match:vMatch})[view]();
+  ({today:vToday,words:vWords,cal:vCal,score:vScore,set:vSet,method:vMethod,quiz:vQuiz,learn:vLearn,ocr:vOcr,list:vList,match:vMatch})[view]();fitWords();
 }
 function tasksBlock(d,t){const un=t.filter(x=>!isDone(key(d,x.id))),dn=t.filter(x=>isDone(key(d,x.id)));return un.map(x=>taskHTML(d,x)).join("")+(un.length?"":`<p class="alldone">오늘 할 일을 다 했어요.</p>`)+(dn.length?`<details class="donebox"><summary>끝낸 일 ${dn.length}개</summary>${dn.map(x=>taskHTML(d,x)).join("")}</details>`:"")}
 function taskHTML(d,x){const k=key(d,x.id),dn=isDone(k),c=CAT[x.cat];
